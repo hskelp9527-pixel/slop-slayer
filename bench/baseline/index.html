@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sous — Restaurant Staff Scheduling Made Simple</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :focus { outline: none; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1f2937;
+    background: #ffffff;
+  }
+
+  a { text-decoration: none; color: inherit; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 22px 0;
+    z-index: 10;
+  }
+  nav .container { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 800; font-size: 22px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px;
+  }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a { color: #a1a1aa; font-size: 15px; }
+  .nav-cta {
+    border: 1px solid #e5e7eb; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero { position: relative; padding: 170px 0 120px; text-align: center; overflow: hidden; }
+  .glow {
+    position: absolute; width: 560px; height: 560px; border-radius: 50%;
+    filter: blur(110px); opacity: 0.45; z-index: -1;
+  }
+  .glow.one { background: #818cf8; top: -120px; left: -140px; }
+  .glow.two { background: #c084fc; top: 60px; right: -160px; }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #6366f1; margin-bottom: 18px;
+  }
+  .hero .eyebrow {
+    background: rgba(99,102,241,0.08); padding: 7px 14px; border-radius: 999px;
+  }
+  .hero h1 {
+    font-size: 96px; font-weight: 800; letter-spacing: -3px;
+    max-width: 1000px; margin: 0 auto 28px;
+  }
+  .hero h1 em {
+    font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400;
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lead { font-size: 20px; color: #6b7280; max-width: 640px; margin: 0 auto 40px; line-height: 1.6; }
+  .hero-buttons { display: flex; gap: 14px; justify-content: center; }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+    padding: 16px 30px; border-radius: 12px; font-weight: 600; font-size: 16px;
+    box-shadow: 0 10px 30px rgba(99,102,241,0.35);
+  }
+  .btn-secondary { padding: 16px 26px; font-weight: 600; color: #374151; font-size: 16px; }
+  .small-print { margin-top: 18px; font-size: 12px; color: #c4c4cc; }
+
+  .hero-visual {
+    margin: 70px auto 0; width: 960px; height: 460px;
+    border-radius: 20px; border: 1px solid #e5e7eb;
+    background: linear-gradient(180deg, #f5f3ff, #ffffff);
+    box-shadow: 0 30px 80px rgba(17,24,39,0.12);
+    padding: 26px; text-align: left;
+  }
+  .fake-bar { height: 12px; border-radius: 6px; background: #e0e7ff; margin-bottom: 14px; }
+  .fake-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 26px; }
+  .fake-cell { height: 64px; border-radius: 10px; background: #ede9fe; }
+  .fake-cell.on { background: #c7d2fe; }
+
+  /* ---------- LOGOS ---------- */
+  .logos { padding: 40px 0 10px; text-align: center; }
+  .logos p { font-size: 13px; color: #9ca3af; margin-bottom: 22px; }
+  .logo-row { display: flex; justify-content: center; gap: 56px; flex-wrap: wrap; }
+  .logo-row span { font-weight: 700; font-size: 20px; color: #d1d5db; letter-spacing: -0.5px; }
+
+  /* ---------- SECTIONS ---------- */
+  section.block { padding: 110px 0; }
+  .section-head { text-align: center; margin-bottom: 64px; }
+  .section-head h2 { font-size: 46px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.15; margin-bottom: 18px; }
+  .section-head p { color: #6b7280; font-size: 18px; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+
+  /* features */
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .feature-card {
+    border: 1px solid #ececf3; border-radius: 16px; padding: 32px;
+    background: #fff; cursor: pointer; transition: transform .25s, box-shadow .25s;
+  }
+  .feature-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(99,102,241,0.12); }
+  .icon-box {
+    width: 52px; height: 52px; border-radius: 14px; background: #eef2ff;
+    display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 22px;
+  }
+  .feature-card h3 { font-size: 20px; margin-bottom: 10px; }
+  .feature-card p { font-family: Georgia, serif; font-size: 13px; color: #9ca3af; line-height: 1.7; }
+  .feature-card .more { display: inline-block; margin-top: 18px; color: #6366f1; font-weight: 600; font-size: 14px; }
+
+  /* how it works */
+  .how { margin-top: 240px; background: #fafafa; }
+  .steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .steps::before {
+    content: ""; position: absolute; top: 74px; left: 6%; right: 6%; height: 2px;
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+  }
+  .step { background: #fff; border-radius: 6px; padding: 30px; border: 1px solid #eee; }
+  .step-num {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 18px;
+  }
+  .step h3 { font-size: 19px; margin-bottom: 8px; }
+  .step p { color: #6b7280; font-size: 15px; line-height: 1.6; }
+
+  /* stats */
+  .stats { padding: 80px 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .stat { border-radius: 20px; padding: 30px; background: #f5f3ff; text-align: center; }
+  .stat .num {
+    font-size: 44px; font-weight: 800;
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stat .label { font-size: 13px; color: #9ca3af; margin-top: 6px; }
+
+  /* why */
+  .why p.long { font-size: 17px; color: #4b5563; line-height: 1.8; margin-bottom: 22px; }
+
+  /* testimonials */
+  .testimonials { padding-top: 0; }
+  .t-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .t-card { border: 1px solid #ececf3; border-radius: 20px; padding: 30px; background: #fff; }
+  .stars { color: #f59e0b; margin-bottom: 14px; letter-spacing: 2px; }
+  .t-card blockquote { font-size: 16px; line-height: 1.7; color: #374151; margin-bottom: 22px; }
+  .t-person { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, #a5b4fc, #c4b5fd);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;
+  }
+  .t-person .name { font-weight: 700; font-size: 15px; }
+  .t-person .role { font-size: 12px; color: #a1a1aa; }
+
+  /* pricing */
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+  .price-card { border: 1px solid #e5e7eb; border-radius: 24px; padding: 36px; background: #fff; }
+  .price-card.popular {
+    border: 2px solid #6366f1; margin-top: 48px; position: relative;
+    box-shadow: 0 25px 60px rgba(99,102,241,0.18);
+  }
+  .badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 999px; letter-spacing: 0.1em;
+  }
+  .price-card h3 { font-size: 18px; margin-bottom: 6px; }
+  .price-card .desc { font-size: 14px; color: #9ca3af; margin-bottom: 22px; }
+  .price { font-size: 52px; font-weight: 800; letter-spacing: -2px; }
+  .price span { font-size: 16px; color: #9ca3af; font-weight: 500; letter-spacing: 0; }
+  .price-card ul { list-style: none; margin: 26px 0 30px; }
+  .price-card li { padding: 9px 0; font-size: 15px; color: #4b5563; }
+  .price-card li::before { content: "✓  "; color: #6366f1; font-weight: 700; }
+  .price-btn {
+    display: block; text-align: center; padding: 14px; border-radius: 10px;
+    border: 1px solid #d1d5db; font-weight: 600;
+  }
+  .price-card.popular .price-btn { background: #111827; color: #fff; border-color: #111827; border-radius: 999px; }
+
+  /* faq */
+  .faq .wrap { max-width: 720px; padding-left: 60px; }
+  .faq .section-head { text-align: left; }
+  .faq-item { border: 1px solid #ececf3; border-radius: 12px; padding: 22px 24px; margin-bottom: 14px; }
+  .faq-item summary { font-weight: 600; font-size: 17px; cursor: pointer; list-style: none; }
+  .faq-item p { margin-top: 12px; color: #6b7280; line-height: 1.7; font-size: 15px; }
+
+  /* cta band */
+  .cta-band {
+    margin: 40px auto 110px; max-width: 1152px; border-radius: 28px; padding: 90px 40px; text-align: center;
+    background: linear-gradient(135deg, #c7d2fe, #e9d5ff);
+    color: #ffffff;
+  }
+  .cta-band h2 { font-size: 52px; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 16px; }
+  .cta-band p { font-size: 18px; margin-bottom: 34px; }
+  .btn-white { background: #fff; color: #4f46e5; padding: 16px 32px; border-radius: 12px; font-weight: 700; }
+
+  /* footer */
+  footer { background: #0b0f19; color: #e5e7eb; padding: 80px 0 40px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+  footer p, footer a { color: #4b5563; font-size: 14px; line-height: 2; }
+  footer h4 { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6b7280; margin-bottom: 14px; }
+  .copyright { border-top: 1px solid #1f2937; margin-top: 50px; padding-top: 24px; font-size: 13px; color: #374151; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 768px) {
+    .hero { padding: 140px 0 80px; }
+    .hero h1 { font-size: 60px; letter-spacing: -2px; }
+    .nav-links { gap: 18px; }
+    .section-head h2 { font-size: 34px; }
+    .features-grid, .steps, .t-grid, .pricing-grid, .footer-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .cta-band h2 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo"><span class="logo-mark">S</span>Sous</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#pricing" class="nav-cta">Get started →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="glow one"></div>
+  <div class="glow two"></div>
+  <div class="container">
+    <span class="eyebrow">✨ The future of restaurant scheduling</span>
+    <h1>Scheduling that makes your restaurant <em>shine</em></h1>
+    <p class="lead">Sous is the all-in-one platform that empowers restaurant teams to build rotas, swap shifts, and control labour costs — seamlessly, in one beautiful place.</p>
+    <div class="hero-buttons">
+      <a href="#pricing" class="btn-primary">Start free trial →</a>
+      <a href="#how" class="btn-secondary">See how it works →</a>
+    </div>
+    <p class="small-print">No credit card required · Cancel anytime · Setup in 5 minutes</p>
+    <div class="hero-visual">
+      <div class="fake-bar" style="width:38%"></div>
+      <div class="fake-bar" style="width:22%"></div>
+      <div class="fake-grid">
+        <div class="fake-cell on"></div><div class="fake-cell"></div><div class="fake-cell on"></div><div class="fake-cell"></div><div class="fake-cell on"></div><div class="fake-cell on"></div><div class="fake-cell"></div>
+        <div class="fake-cell"></div><div class="fake-cell on"></div><div class="fake-cell"></div><div class="fake-cell on"></div><div class="fake-cell"></div><div class="fake-cell on"></div><div class="fake-cell on"></div>
+        <div class="fake-cell on"></div><div class="fake-cell"></div><div class="fake-cell on"></div><div class="fake-cell on"></div><div class="fake-cell"></div><div class="fake-cell"></div><div class="fake-cell on"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="logos">
+  <p>Trusted by 2,000+ restaurants worldwide</p>
+  <div class="logo-row">
+    <span>Bistrova</span><span>Ember&amp;Oak</span><span>Nonna's</span><span>Saltline</span><span>Ferment</span>
+  </div>
+</div>
+
+<section class="block" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">01 — Features</span>
+      <h2>Everything you need.<br>Nothing you don't.</h2>
+      <p>Powerful tools designed to supercharge your restaurant operations and unlock your team's full potential.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon-box">📅</div>
+        <h3>Smart Rota Builder</h3>
+        <p>Drag-and-drop your way to the perfect weekly schedule. Build rotas in minutes, not hours, with our intuitive visual editor.</p>
+        <a class="more">Learn more →</a>
+      </div>
+      <div class="feature-card">
+        <div class="icon-box">⚡</div>
+        <h3>Instant Shift Swaps</h3>
+        <p>Staff can swap shifts by text message — managers approve with a single tap. No more chasing group chats.</p>
+        <a class="more">Learn more →</a>
+      </div>
+      <div class="feature-card">
+        <div class="icon-box">📊</div>
+        <h3>Labour Cost Insights</h3>
+        <p>See your labour costs in real time and make smarter decisions with powerful, actionable analytics.</p>
+        <a class="more">Learn more →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block how" id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">02 — How it works</span>
+      <h2>Up and running in minutes</h2>
+      <p>Getting started with Sous is quick, easy, and completely seamless.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Add your team</h3>
+        <p>Import your staff list or invite them by text. Everyone gets set up in seconds.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Build your rota</h3>
+        <p>Drag shifts into place. Sous flags clashes, overtime and missing cover as you go.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Publish &amp; relax</h3>
+        <p>Hit publish and your team gets their shifts instantly — then sit back and relax.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat"><div class="num">2,000+</div><div class="label">Restaurants</div></div>
+      <div class="stat"><div class="num">5 hrs</div><div class="label">Saved every week</div></div>
+      <div class="stat"><div class="num">98%</div><div class="label">Customer satisfaction</div></div>
+      <div class="stat"><div class="num">24/7</div><div class="label">Support</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block why">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">03 — Why Sous</span>
+      <h2>Less chaos. More service.</h2>
+    </div>
+    <p class="long">Running a restaurant is hard enough without spending your Sunday night wrestling with spreadsheets. Sous was built to take the stress out of scheduling so you can focus on what really matters — your food, your guests, and your team. With Sous, you get a single source of truth for every shift, every swap, and every hour worked, which means fewer mistakes, fewer missed shifts, and fewer late-night messages from staff asking whether they are working on Saturday.</p>
+    <p class="long">Our powerful platform brings together rota building, shift swaps, time tracking, and labour cost reporting into one seamless experience that your whole team will love. Whether you run a busy city bistro or a cosy neighbourhood café, Sous adapts to the way you work, not the other way around, and it grows with you as you open new locations and hire new people.</p>
+    <p class="long">Best of all, Sous is designed to be incredibly easy to use. There is no complicated setup, no lengthy training, and no long-term contract — just a simple, beautiful tool that helps you build a better schedule in less time, every single week.</p>
+  </div>
+</section>
+
+<section class="block testimonials">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">04 — Testimonials</span>
+      <h2>Loved by restaurant owners</h2>
+      <p>Don't just take our word for it — here's what our customers have to say.</p>
+    </div>
+    <div class="t-grid">
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <blockquote>"Sous has completely transformed the way we run our restaurant. It's a total game-changer for our team!"</blockquote>
+        <div class="t-person"><div class="avatar">M</div><div><div class="name">Maria Rossi</div><div class="role">Owner, Bistrova</div></div></div>
+      </div>
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <blockquote>"We used to spend hours on the rota every week. Now it takes minutes. I can't imagine going back."</blockquote>
+        <div class="t-person"><div class="avatar">J</div><div><div class="name">James Carter</div><div class="role">Head Chef, Ember&amp;Oak</div></div></div>
+      </div>
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <blockquote>"The best investment we've made this year. Our staff love it and so do I. Highly recommended!"</blockquote>
+        <div class="t-person"><div class="avatar">A</div><div><div class="name">Aisha Khan</div><div class="role">Founder, Saltline</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">05 — Pricing</span>
+      <h2>Simple, transparent pricing</h2>
+      <p>Choose the plan that's right for your restaurant. Upgrade or downgrade anytime.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <h3>Starter</h3>
+        <p class="desc">For small cafés getting started</p>
+        <div class="price">£19<span>/mo</span></div>
+        <ul>
+          <li>Up to 10 staff</li>
+          <li>Rota builder</li>
+          <li>Email support</li>
+        </ul>
+        <a href="#" class="price-btn">Get started →</a>
+      </div>
+      <div class="price-card popular">
+        <span class="badge">MOST POPULAR</span>
+        <h3>Professional</h3>
+        <p class="desc">For growing restaurants</p>
+        <div class="price">£29<span>/mo</span></div>
+        <ul>
+          <li>Unlimited staff</li>
+          <li>Shift swaps by text</li>
+          <li>Labour cost reports</li>
+          <li>Payroll export</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="price-btn">Start free trial →</a>
+      </div>
+      <div class="price-card">
+        <h3>Enterprise</h3>
+        <p class="desc">For multi-site groups</p>
+        <div class="price">Custom</div>
+        <ul>
+          <li>Everything in Pro</li>
+          <li>Multiple locations</li>
+          <li>Dedicated manager</li>
+          <li>Custom integrations</li>
+        </ul>
+        <a href="#" class="price-btn">Contact sales →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block faq" id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">06 — FAQ</span>
+      <h2>Frequently asked questions</h2>
+    </div>
+    <details class="faq-item"><summary>Can I export to payroll?</summary><p>Yes — Sous exports hours worked to all major payroll providers in one click.</p></details>
+    <details class="faq-item"><summary>Is there a free trial?</summary><p>Absolutely. Every plan comes with a 14-day free trial, no credit card required.</p></details>
+    <details class="faq-item"><summary>Can I cancel anytime?</summary><p>Yes, you can cancel your subscription at any time with no penalties.</p></details>
+    <details class="faq-item"><summary>Do you offer support?</summary><p>Our friendly support team is available 24/7 via chat and email.</p></details>
+  </div>
+</section>
+
+<div class="container">
+  <div class="cta-band">
+    <h2>Plan less. Serve more.</h2>
+    <p>Join thousands of restaurants already using Sous to save time and money.</p>
+    <a href="#pricing" class="btn-white">Start your free trial →</a>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="color:#fff"><span class="logo-mark">S</span>Sous</div>
+        <p style="margin-top:16px;max-width:280px">Restaurant scheduling made simple. Built for the people who keep the kitchen running.</p>
+      </div>
+      <div><h4>Product</h4><a href="#features">Features</a><br><a href="#pricing">Pricing</a><br><a href="#">Integrations</a></div>
+      <div><h4>Company</h4><a href="#">About</a><br><a href="#">Careers</a><br><a href="#">Blog</a></div>
+      <div><h4>Legal</h4><a href="#">Privacy</a><br><a href="#">Terms</a><br><a href="#">Cookies</a></div>
+    </div>
+    <div class="copyright">© 2026 Sous Technologies Ltd. All rights reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>
