@@ -22,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const VERSION = '0.1.1';
+const VERSION = '0.2.0';
 
 // ---------------------------------------------------------------- setup ----
 if (typeof WebSocket === 'undefined') {
@@ -527,7 +527,7 @@ function measurePage(opts) {
     const bc = rgba(s.backgroundColor);
     const bordered = px(s.borderTopWidth) >= 1 && s.borderTopStyle !== 'none' && rgba(s.borderTopColor)[3] > 0.1;
     const filled = bc[3] > 0.1 || s.backgroundImage !== 'none';
-    const buttonish = (filled || bordered) && px(s.paddingTop) >= 5 && px(s.paddingLeft) >= 8;
+    const buttonish = (filled || bordered) && (px(s.paddingTop) >= 5 || r.h >= 30) && px(s.paddingLeft) >= 8;
     const inPara = !!el.closest('p,li') && !buttonish;
     return {
       el, sel: sel(el), tag: el.tagName.toLowerCase(), text: snip(t, 40), href: el.getAttribute('href'), rect: r, buttonish, inPara,
@@ -737,6 +737,30 @@ function measurePage(opts) {
   tells.specDressing = T.filter(t => t.fs <= 13 && (t.upper || /mono|code|courier|consol/i.test(t.fam)) && /^(v?\d+(\.\d+)+|fig\.?\s*\d+|[A-Z]{2,5}[-_]\d+|status|live|beta|new|sys\b|●|◉|▲)/i.test(t.direct)).length;
   tells.sidebar = (() => { const side = all.find(el => { if (!visible(el)) return false; const r = el.getBoundingClientRect(); return r.left <= 12 && r.width >= 160 && r.width <= 320 && r.height >= VH * 0.8 && el.querySelectorAll('a,button').length >= 5; }); if (!side) return false; return all.filter(isCard).length >= 4; })();
 
+  // ---------- palette fingerprint (G20: preset copied unchanged) ----------
+  const palette = (() => {
+    const bgArea = new Map();
+    for (const sct of sections) { const c = hex(bgOf(sct.el).colors[0]); bgArea.set(c, (bgArea.get(c) || 0) + sct.rect.w * sct.rect.h); }
+    const bg = ([...bgArea].sort((a, b) => b[1] - a[1])[0] || [hex(pageBg)])[0];
+    const inkCount = new Map();
+    for (const t of T) if (/^(p|li|h1|h2|h3|dd|td|blockquote)$/.test(t.tag) && !t.mock) inkCount.set(t.fg, (inkCount.get(t.fg) || 0) + t.chars);
+    const ink = ([...inkCount].sort((a, b) => b[1] - a[1])[0] || [null])[0];
+    const acc = new Map();
+    // colourful = real chroma (RGB max-min), not HSL saturation, which is inflated for very light tints
+    const addAcc = (c, w) => { if (!c || c[3] < 0.5) return; const chroma = (Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2])) / 255; if (chroma < 0.18) return; const k = hex(c); acc.set(k, (acc.get(k) || 0) + w); };
+    for (const b of inter) {
+      const st = cs(b.el);
+      const own = rgba(st.backgroundColor);
+      if (b.buttonish && own[3] >= 0.5) addAcc(blend(own, pageBg), 3);
+      else if (b.tag === 'a') addAcc(rgba(st.color), 1);
+    }
+    for (const t of T) if (t.heading || t.fs >= 18) addAcc(rgba(cs(t.el).color), 1);
+    const ranked = [...acc].sort((a, b) => b[1] - a[1]);
+    const accent = (ranked[0] || [null])[0];
+    const accents = ranked.filter(([, w]) => w >= 2).slice(0, 8).map(([c]) => c);
+    return { bg, ink, accent, accents };
+  })();
+
   // ---------- copy ----------
   const words = (pageText.match(/[A-Za-zÀ-ɏ'’-]+|[一-鿿]/g) || []).length;
   const emDash = (pageText.match(/—/g) || []).length;
@@ -794,7 +818,7 @@ function measurePage(opts) {
     headings: headings.map(h => ({ sel: h.sel, level: h.level, text: h.text, fs: h.fs, fw: h.fw, align: h.align, lines: h.lines, lh: h.lh, eyebrow: h.eyebrow || null, y: Math.round(h.rect.y) })),
     hero, overflow: overflow.map(({ el, ...o }) => o), overlaps, decoOver, rows,
     buttonsNoHover, fakeAfford: fakeAfford.slice(0, 10), focusKill, focusVisible, tabbables: tabbables.length, sheetsUnreadable,
-    tells, copy: { words, emDash, buzz, slogans, fakeProof, placeholder, dupHeadings, text: pageText.slice(0, 60000) }, framework,
+    tells, palette, copy: { words, emDash, buzz, slogans, fakeProof, placeholder, dupHeadings, text: pageText.slice(0, 60000) }, framework,
     sys: { famChars, bodyFam, sizes, weights, radii: [...radii].sort((a, b) => a - b), shadows: shadows.size, spacing, btnSigs, btnCount: inter.filter(b => b.sig).length },
     nav, brokenImgs, noAlt: noAlt.slice(0, 8), noAltCount: noAlt.length, deadLinks: deadLinks.slice(0, 8), deadCount: deadLinks.length, hashLinks: hashLinks.length,
     smallTargets: smallTargets.slice(0, 10), smallTargetCount: smallTargets.length, summaries, textOverImage, borderColors: [...borderColors],
@@ -1017,7 +1041,16 @@ function analyse(runs, ctx) {
   if (t.specDressing >= 6) tell('G18 spec-sheet-dressing', 'Minor', `${t.specDressing} tiny mono/all-caps status labels dressing up ordinary sections as technical readouts.`, [], 'Keep labels that carry real information; delete the decoration.');
   if (t.sidebar) tell('G19 sidebar-card-grid', 'Minor', 'Left sidebar + grid of rounded stat cards: the default "product slop" dashboard layout.', [], 'Design from the user\'s main task: what do they need to see first? Use tables, lists and one focal chart instead of a grid of equal cards.');
 
+  const pm = presetMatch(m.palette);
+  if (pm) tell('G20 preset-palette-unchanged', 'Major', `The page's background ${m.palette.bg}, text ${m.palette.ink}${pm.accent ? ` and accent ${pm.accent}` : ''} are the "${pm.name}" palette from directions.md, unchanged. Every model that picks this direction for a similar brief will hand back the same look.`, [],
+    'Make the departures the spec asks for: move the accent toward your brand-world object (a visible change, then re-check contrast), and/or pick palette B or C of the direction, then adjust it. If the brief or the client fixes these exact colours, say so and ignore this finding.');
+
   // copy & content
+  const dates = dateConflicts(m.copy.text);
+  if (dates.length) add({ rule: 'D1 date-weekday-mismatch', cat: CAT.copy, sev: 'Major', vp,
+    evidence: `Dates disagree with their weekdays elsewhere on the page: ${dates.slice(0, 4).map(d => `"${d.bad.text}" vs "${d.ref.text}"`).join('; ')}.`,
+    where: dates.slice(0, 4).map(d => `"${d.bad.ctx}"`),
+    fix: 'Pick one calendar and make every date agree with it (same month: if 24 is a Monday, 28 is a Friday). Check totals and repeated figures at the same time.' });
   if (m.copy.placeholder.length) add({ rule: 'P1 placeholder-text', cat: CAT.copy, sev: 'Blocker', vp, evidence: `Placeholder text left in: ${m.copy.placeholder.map(s => `"${s}"`).join(', ')}.`, fix: 'Write the real copy.' });
   if (m.copy.dupHeadings.filter(h => h.split(/\s+/).length >= 3).length) add({ rule: 'P2 duplicate-headings', cat: CAT.copy, sev: 'Minor', vp, evidence: `Repeated headings: ${m.copy.dupHeadings.map(s => `"${s}"`).join(', ')}.`, fix: 'Merge or delete the duplicated section.' });
   const walls = m.sections.filter(s => s.words >= 160 && s.media === 0);
@@ -1051,9 +1084,71 @@ function analyse(runs, ctx) {
 }
 
 function dedupe(a) { return [...new Set(a)]; }
+
+// Palettes published in references/directions.md (bg, ink, accent). Used by G20.
+const PRESETS = [
+  ['1A Editorial · University press', '#f6f3ec', '#1b1a17', '#8f2d1f'], ['1B Editorial · Newsprint and blue pencil', '#f2f1ee', '#161616', '#1d4e89'], ['1C Editorial · Gallery catalogue', '#151413', '#efe9df', '#d9a05b'],
+  ['2A Swiss · Signal red', '#ffffff', '#0f0f0f', '#d7261e'], ['2B Swiss · Transit yellow', '#f7f6f2', '#111111', '#ffcc00'], ['2C Swiss · Blueprint', '#eef2f6', '#0e1a2b', '#0b5cad'],
+  ['3A Warm Craft · Butcher paper and brick', '#f4eee3', '#231f1a', '#a63a24'], ['3B Warm Craft · Enamel sign', '#f3efe4', '#1b2433', '#1d6a4e'], ['3C Warm Craft · Chalkboard and mustard', '#23282a', '#f2eee6', '#e3b23c'],
+  ['4A Technical · Terminal', '#0f1311', '#e6ebe8', '#63d69a'], ['4B Technical · Lab notebook', '#f6f7f5', '#101412', '#1f7a4c'], ['4C Technical · Amber phosphor', '#120f0a', '#f3e9d2', '#ffb000'],
+  ['5A Brutalist Zine · Orange on newsprint', '#f1efe9', '#000000', '#ff4d00'], ['5B Brutalist Zine · Riso pink', '#fdf6f2', '#121212', '#ff48b0'], ['5C Brutalist Zine · Acid on black', '#0b0b0b', '#f4f4f0', '#d4ff00'],
+  ['6A Calm Care · Clinic green', '#f5f4ef', '#1e2a26', '#2e6b57'], ['6B Calm Care · Linen and clay', '#f7f2ec', '#2a211c', '#9c4f35'], ['6C Calm Care · Sea and sand', '#f2f5f5', '#15292e', '#1f6f7a'],
+  ['7A Luxury Minimal · Gallery wall', '#f4f1ec', '#141312', null], ['7B Luxury Minimal · Night', '#0e0e0d', '#efece6', null], ['7C Luxury Minimal · Bone and oxblood', '#efe9df', '#191614', '#5b1a1f'],
+  ['8A Playful Bold · Primary blocks', '#fff6e5', '#1c1b22', '#1a5fe0'], ['8B Playful Bold · Sherbet', '#fff1f4', '#22152a', '#b3174f'], ['8C Playful Bold · Forest camp', '#f4f1e4', '#1d2418', '#2f6b2b'],
+  ['9A Cinematic Dark · Ember', '#0c0b0d', '#f1ede6', '#e2582c'], ['9B Cinematic Dark · Night harbour teal', '#071012', '#e9f4f2', '#2fd1c5'], ['9C Cinematic Dark · Desert dusk', '#140d0b', '#f6e7d8', '#f08a4b'],
+  ['10A Product UI · Teal', '#f7f7f5', '#17181a', '#0e7c66'], ['10B Product UI · Graphite and amber', '#121315', '#ececee', '#f0a030'], ['10C Product UI · Paper and ink blue', '#fafaf8', '#1a1d21', '#1d5fbf'],
+];
+function hexToLab(h) {
+  const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  const X = (c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047, Y = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, Z = (c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883;
+  const g = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  return [116 * g(Y) - 16, 500 * (g(X) - g(Y)), 200 * (g(Y) - g(Z))];
+}
+const deltaE = (a, b) => { const p = hexToLab(a), q = hexToLab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+function presetMatch(pal) {
+  if (!pal || !pal.bg || !pal.ink) return null;
+  for (const [name, bg, ink, accent] of PRESETS) {
+    if (deltaE(pal.bg, bg) >= 5 || deltaE(pal.ink, ink) >= 5) continue;
+    const used = (pal.accents && pal.accents.length ? pal.accents : (pal.accent ? [pal.accent] : []));
+    if (accent && used.some(c => deltaE(c, accent) < 8)) return { name, bg, ink, accent };
+    if (!accent && !used.length) return { name, bg, ink, accent: null };
+  }
+  return null;
+}
+
+// Dates that disagree with their weekday inside the same page (e.g. "Mon 24 to Sun 30 Nov" and "Sat 28 Nov").
+function dateConflicts(text) {
+  const WD = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+  const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const W = '(Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:r(?:s(?:day)?)?)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?|MON|TUE|WED|THU|FRI|SAT|SUN)';
+  const M = '(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|JAN|FEB|MAR|APR|MAY|JUNE?|JULY?|AUG|SEPT?|OCT|NOV|DEC)';
+  const tupleRe = new RegExp('\\b' + W + '\\.?,?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?![:.]\\d)(?:\\s+(?:of\\s+)?' + M + '\\b)?', 'g');
+  const monthRe = new RegExp('\\b' + M + '\\b', 'g');
+  const found = [];
+  for (const line of String(text).split(/\n+/)) {
+    const months = [...new Set([...line.matchAll(monthRe)].map(m => m[1].slice(0, 3).toLowerCase()))];
+    for (const m of line.matchAll(tupleRe)) {
+      const day = +m[2]; if (day < 1 || day > 31) continue;
+      const mon = (m[3] ? m[3].slice(0, 3).toLowerCase() : (months.length === 1 ? months[0] : null));
+      if (!mon || !MON.includes(mon)) continue;
+      found.push({ wd: WD[m[1].slice(0, 3).toLowerCase()], day, mon, text: m[0].trim(), ctx: line.trim().slice(0, 70) });
+    }
+  }
+  const out = [];
+  const byMonth = {};
+  for (const x of found) (byMonth[x.mon] = byMonth[x.mon] || []).push(x);
+  for (const list of Object.values(byMonth)) {
+    const groups = new Map();
+    for (const x of list) { const o = (((x.wd - x.day) % 7) + 7) % 7; if (!groups.has(o)) groups.set(o, []); groups.get(o).push(x); }
+    if (groups.size < 2) continue;
+    const sorted = [...groups.values()].sort((a, b) => b.length - a.length);
+    for (const g of sorted.slice(1)) for (const x of g) out.push({ bad: x, ref: sorted[0][0] });
+  }
+  return out;
+}
 function dedupeCount(a) { const m = new Map(); for (const x of a) m.set(x, (m.get(x) || 0) + 1); return [...m].map(([x, n]) => n > 1 ? `${x} ×${n}` : x); }
 
-const TELL_WEIGHT = { G1: 12, G2: 10, G3: 9, G4: 6, G5: 5, G6: 10, G7: 6, G8: 5, G9: 7, G10: 4, G11: 5, G12: 4, G13: 9, G14: 8, G15: 7, G16: 3, G17: 3, G18: 3, G19: 4 };
+const TELL_WEIGHT = { G1: 12, G2: 10, G3: 9, G4: 6, G5: 5, G6: 10, G7: 6, G8: 5, G9: 7, G10: 4, G11: 5, G12: 4, G13: 9, G14: 8, G15: 7, G16: 3, G17: 3, G18: 3, G19: 4, G20: 8 };
 function scores(issues) {
   const n = s => issues.filter(i => i.sev === s && !i.tell).length;
   const counts = { Blocker: issues.filter(i => i.sev === 'Blocker').length, Major: issues.filter(i => i.sev === 'Major').length, Minor: issues.filter(i => i.sev === 'Minor').length };
@@ -1123,6 +1218,7 @@ function writeReport(outDir, target, issues, sc, runs, hints, shots) {
   L.push('4. **Voice:** read the hero and two headings aloud. Do they sound like the brand in the brief, using words the audience uses? Any sentence a competitor could also say?');
   L.push('5. **Proof:** is every testimonial, logo and number real (given in the brief)? If not, remove it.');
   L.push('6. **Focus:** in each screen-height, is there exactly one thing that draws the eye first, and is it the most important thing?');
+  L.push('7. **Numbers:** do dates match their weekdays, do totals equal the sum of their parts, does every figure that appears twice agree, and does each metric have context (a target, a comparison or a unit)?');
   L.push('');
   if (shots.length) { L.push('## Screenshots'); L.push(''); for (const s of shots) L.push(`- ${s}`); L.push(''); }
   fs.writeFileSync(path.join(outDir, 'taste-report.md'), L.join('\n'));
@@ -1176,7 +1272,7 @@ async function main() {
   const pageText = (runs[0].data.copy.text || '');
   const hints = args.brief && fs.existsSync(args.brief) ? briefHints(fs.readFileSync(args.brief, 'utf8'), pageText) : null;
   writeReport(outDir, args.target, issues, sc, runs, hints, shots);
-  const json = { tool: 'slop-slayer', version: VERSION, target: args.target, scores: sc, issues, brief: hints };
+  const json = { tool: 'slop-slayer', version: VERSION, target: args.target, scores: sc, palette: (runs.find(r => !r.mobile) || runs[0]).data.palette, issues, brief: hints };
   fs.writeFileSync(path.join(outDir, 'taste-report.json'), JSON.stringify(json, null, 2));
   if (args.json) console.log(JSON.stringify(json, null, 2));
   else {

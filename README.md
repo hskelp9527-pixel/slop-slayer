@@ -6,7 +6,7 @@
 
 ```
 $ node skills/slop-slayer/scripts/audit.mjs bench/baseline/index.html
-Craft 17/100 · AI-look 89/100 · 2 blocker · 25 major · 21 minor · gate FAIL
+Craft 17/100 · AI-look 84/100 · 2 blocker · 25 major · 21 minor · gate FAIL
 ```
 
 ```
@@ -41,8 +41,9 @@ skills/slop-slayer/
                               writes taste-report.md/.json + screenshots. No npm install.
   references/
     spec-template.md          fill-in design spec (every gap a model would fill with defaults)
-    directions.md             10 art directions with contrast-checked CSS tokens + font stacks that work offline
-    ai-tells.md               19 AI tells: evidence, detection, what to do instead
+    directions.md             10 art directions × 3 contrast-checked palettes × 3 type pairings, 6 hero
+                              compositions, and the rule to depart from them (no two pages alike)
+    ai-tells.md               20 AI tells: evidence, detection, what to do instead
     fix-recipes.md            the exact fix for every audit rule
     fix-protocol.md           how to fix without breaking what works
     rubric.md                 11-dimension critique rubric, checkable vs. taste
@@ -85,10 +86,14 @@ Needs Node.js 20.10+ and any Chromium-based browser (Chrome, Edge, Chromium, Bra
 | Colour & contrast | WCAG contrast measured against what is actually painted under the text (gradients, overlays, sibling layers), text over images |
 | Interaction & affordances | removed focus outlines, hover effects on things you can't click, missing hover states, dead links, accordions without indicators, phone nav, tap targets |
 | Polish & consistency | radii, button styles, shadows, spacing scale, border colours |
-| Copy & content | placeholder text, duplicate headings, text walls, overlong pages, plus a brief-coverage hint table |
-| Originality (AI tells) | eyebrow labels, numbered sections, accent word in headline, glow blobs, arrows everywhere, everything in cards, slogan headings, em dashes, default indigo, gradient text, icon tiles, everything centred, placeholder visuals, generic social proof, buzzwords, tilted cards, glassmorphism, spec-sheet dressing, sidebar + card-grid dashboards |
+| Copy & content | placeholder text, dates that disagree with their weekdays, duplicate headings, text walls, overlong pages, plus a brief-coverage hint table |
+| Originality (AI tells) | eyebrow labels, numbered sections, accent word in headline, glow blobs, arrows everywhere, everything in cards, slogan headings, em dashes, default indigo, gradient text, icon tiles, everything centred, placeholder visuals, generic social proof, buzzwords, tilted cards, glassmorphism, spec-sheet dressing, sidebar + card-grid dashboards, and a preset palette from this skill copied unchanged |
 
-Two scores: **Craft** (0–100, higher is better) and **AI-look** (0–100, lower is better). The gate passes at 0 blockers, 0 majors and AI-look ≤ 15. On several professionally designed production sites we tested, AI-look stayed between 0 and 21; the benchmark baseline scores 89.
+Two scores: **Craft** (0–100, higher is better) and **AI-look** (0–100, lower is better). The gate passes at 0 blockers, 0 majors and AI-look ≤ 15. On several professionally designed production sites we tested, AI-look stayed between 0 and 20; the benchmark baseline scores 84.
+
+### Not one look
+
+The skill picks a direction from the brief (a restaurant tool, a CLI and a jewellery brand get different starting points), then requires at least three departures from the preset: an accent taken from the brand's own world, a type pairing and a hero composition chosen for a reason, plus a signature element. The audit flags a preset copied unchanged (G20), because the first version of this skill showed what happens otherwise: two models, one brief, the same palette.
 
 ## Benchmark
 

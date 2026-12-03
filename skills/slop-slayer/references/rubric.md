@@ -69,7 +69,7 @@ Severity: **Blocker** (can't be shown to a client while it remains) · **Major**
 ### 8. Brand fit & expression
 - ✔ Passes the swap test: replacing the brand name breaks the page. (hand check 3)
 - ✔ One signature element from the brand's own world.
-- ✔ No AI tells. (G1–G19)
+- ✔ No AI tells, and no preset palette copied unchanged. (G1–G20)
 - ✦ How bold the brand expression is: designers' own choices diverge here most.
 
 ### 9. Usability & affordance
@@ -82,6 +82,7 @@ Severity: **Blocker** (can't be shown to a client while it remains) · **Major**
 - ✔ Every requirement in the brief is present; nothing contradicts it. (hand check 1)
 - ✔ Copy is specific: what it does, for whom, how, with real numbers. No filler words, slogans, or em-dash tics. (G7, G8, G15)
 - ✔ Proof is real or absent. No placeholder text. (G14, P1)
+- ✔ Numbers agree: dates match their weekdays, totals equal their parts, figures shown twice are identical, every metric has context (target, comparison, unit). (D1, hand check 7)
 - ✦ Voice and humour, as long as it matches the brief.
 
 ### 11. Accessibility

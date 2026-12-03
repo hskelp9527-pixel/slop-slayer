@@ -18,11 +18,19 @@ The worked example in the right column is for a fictional field-research app, "F
 
 ## 2. Direction
 
+Follow "How to choose" in `directions.md`. The goal is a look that fits *this* brand, not the first preset that matches its category.
+
 | Field | Your answer | Example |
 |---|---|---|
-| Base direction (from `directions.md`) | | Technical (light variant) + Editorial type for headings |
-| Why it fits the audience | | They trust field notebooks and data sheets, not marketing |
+| Brand assets given? (colours, fonts, logo, references) | | None. Use a direction |
+| Shortlist: two directions, why each fits, what could go wrong | | 4 Technical: they trust data sheets; risk: cold. 1 Editorial: field notes feel; risk: too literary |
+| Chosen direction + palette (A/B/C) | | 4 Technical, palette B Lab notebook |
+| Brand-world object | | A herbarium specimen label |
 | Reference (real things, not websites) | | Rite-in-the-Rain notebooks, Ordnance Survey maps, herbarium labels |
+| Departure 1 · accent | | Preset `#1f7a4c` → moss `#2f5d3a`, taken from pressed-plant green (6.8:1 on bg) |
+| Departure 2 · type pairing | | Pairing (b) changed: Transitional serif headings (Charter) for the notebook feel, System UI text, Mono for coordinates |
+| Departure 3 · hero composition (H1–H6) | | H4 object-first: one large specimen-label record card, headline beside it |
+| Signature element | | Records styled as herbarium labels: ruled box, mono field names, specimen number |
 | Mood → constraints | | "Calm, precise" → off-white paper, one dark green, hairline rules, no shadows, no gradients, no rounded pills, no emoji |
 
 ## 3. Colour (roles, not just swatches)
@@ -99,6 +107,8 @@ Example: no eyebrow labels, no numbered sections, no italic accent words, no glo
 ## 9. Done checklist
 
 - [ ] Every must-have from section 1 has a place in the skeleton.
+- [ ] Three departures from the preset are written down in section 2, and the palette is not a preset copied unchanged.
+- [ ] Every number, date and total that appears more than once agrees everywhere (dates match their weekdays; parts add up to totals).
 - [ ] Every colour pair checked for contrast.
 - [ ] Sizes, weights, radii, spacing all come from the lists above.
 - [ ] Signature element and explanatory visual use real content.

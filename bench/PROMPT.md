@@ -38,6 +38,6 @@ Record per run:
 | Model | Skill | Craft (↑) | AI-look (↓) | Blockers | Majors | Gate | Client-ready? | Looks generic? | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 
-The last two columns are a human judgment, the two questions Contra Labs' designer panels answered for every page. Baseline for reference: **craft 17, AI-look 89, 2 blockers, 25 majors** (audit v0.1.0).
+The last two columns are a human judgment, the two questions Contra Labs' designer panels answered for every page. Baseline for reference: **craft 17, AI-look 84, 2 blockers, 25 majors** (audit v0.2.0; v0.1.x reported AI-look 89 because it had one tell fewer).
 
 Because the audit script is also part of the skill, a with-skill run can learn to satisfy it. That is the point (the checks encode what designers flag), but also judge the result with your own eyes, and try a fresh page too: give a model `BRIEF.md` only, ask it to build the page from scratch, and audit that.

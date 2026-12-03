@@ -155,6 +155,13 @@ How to use this file: find the rule ID from the audit report, read **Replace wit
 
 ---
 
+## G20 Preset palette copied unchanged
+
+**Looks like:** the page uses one of the palettes in `directions.md` exactly as published: same background, same text colour, same accent.
+**Why it matters:** this skill's own presets become the next generic look if every model copies them. In testing, two different models given the same brief both picked the same direction and the same hex values, and handed back near-identical pages. Contra's research names exactly this failure: models converge on safe defaults, and "same brief, same-looking output" is what makes work unusable for professionals.
+**Detect:** background, body text and a recurring accent all within a small perceptual distance (ΔE) of a published preset.
+**Replace with:** the departures in "How to choose": move the accent toward your brand-world object (a visible change, then re-check contrast), switch to palette B or C and adjust it, change the type pairing and the hero composition. If the client or the brief fixes these exact colours, say so and ignore the finding.
+
 ## Also watch (not measured by the script, flagged by designers)
 
 - Everything symmetrical and evenly weighted, no focal point: decide what each screen-height is about.

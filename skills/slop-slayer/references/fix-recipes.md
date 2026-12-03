@@ -196,3 +196,7 @@ If the links are essential, add a `<details>` menu: `<details class="menu"><summ
 **P4 page-too-long**: delete sections that repeat earlier points. One idea per section; each section's job written in the spec.
 
 **A1 image-without-alt**: `alt="what the image shows"`, or `alt=""` for decoration.
+
+**D1 date-weekday-mismatch**: choose one calendar and make every date agree with it. Within one month the weekday moves with the date: if the 24th is a Monday, the 28th is a Friday and the 30th a Sunday. While you are there, check that totals equal the sum of their parts and that every figure shown twice is the same both times (hand check 7).
+
+**G20 preset-palette-unchanged**: see `ai-tells.md`. Make the departures; don't nudge one hex digit.

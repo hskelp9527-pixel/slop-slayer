@@ -6,7 +6,7 @@
 
 ```
 $ node skills/slop-slayer/scripts/audit.mjs bench/baseline/index.html
-Craft 17/100 · AI-look 89/100 · 2 blocker · 25 major · 21 minor · gate FAIL
+Craft 17/100 · AI-look 84/100 · 2 blocker · 25 major · 21 minor · gate FAIL
 ```
 
 ## 为什么有效
@@ -22,7 +22,7 @@ Craft 17/100 · AI-look 89/100 · 2 blocker · 25 major · 21 minor · gate FAIL
 
 - `SKILL.md`：工作流程：brief → 规格 → 搭建 → 审查 → 修改 → 复查
 - `scripts/audit.mjs`：用你本机的 Chrome/Edge 在 1440px 和 390px 两种宽度渲染页面，实测后输出报告（Markdown + JSON）和截图，不用 npm install
-- `references/`：规格模板、10 套对比度已校验的配色字体方向、19 种 AI 味模式及替换方案、每条规则的修改配方、改稿流程、11 维评审量表、无浏览器时的手工检查表、App 界面专项
+- `references/`：规格模板；10 个风格方向，每个 3 组对比度已校验的配色、3 种字体搭配，外加 6 种首屏构图；20 种 AI 味模式及替换方案；每条规则的修改配方、改稿流程、11 维评审量表、无浏览器时的手工检查表、App 界面专项
 - `bench/`：一份客户 brief 和一个基准页面，用来比较模型用 skill 前后的效果
 
 ## 快速开始
@@ -48,7 +48,11 @@ node skills/slop-slayer/scripts/audit.mjs page.html --brief BRIEF.md --out taste
 - **Craft（工艺分）**：0–100，越高越好。
 - **AI-look（AI 味）**：0–100，越低越好。
 
-通过标准：0 个 Blocker、0 个 Major，AI 味 ≤ 15。我们测过的几个职业设计的线上网站，AI 味在 0–21 之间；基准页是 89。
+通过标准：0 个 Blocker、0 个 Major，AI 味 ≤ 15。我们测过的几个职业设计的线上网站，AI 味在 0–20 之间；基准页是 84。
+
+## 不是只有一种风格
+
+skill 按 brief 选风格方向：餐厅工具、命令行工具、珠宝品牌的起点各不相同。选定后还必须在预设基础上至少改动三处：从品牌自身世界取强调色，有理由地选字体搭配和首屏构图，再加一个标志性元素。原样照搬预设配色会被审查报出来（G20）。第一版就出现过这个问题：同一个 brief，两个模型交出了同一套配色。
 
 ## 基准测试
 

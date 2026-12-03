@@ -24,6 +24,8 @@ The searches below are regular expressions; run them with your search tool over 
 | G14 fake proof | `Trusted by|\d+%\s+satisf|24/7|★★★★★|thousands of|loved by` | not given by the brief |
 | G15 buzzwords | `seamless|empower|unlock|supercharge|elevate|revolution|game.?changer|cutting.?edge|all.?in.?one|effortless|leverage|streamline|next level|the future of` | 3 or more |
 | G16–G18 | `rotate\(`, `backdrop-filter`, mono all-caps "STATUS/FIG./v1.0" labels | decorative use |
+| G20 preset unchanged | compare `--bg`, the body text colour and the accent with the palette tables in `directions.md` | all three equal (or nearly) a published palette |
+| D1 dates | every "weekday + date (+ month)" in the copy | two dates in the same month imply different weekdays (e.g. Mon 24 and Sat 28) |
 
 ## 2. Typography
 
@@ -72,6 +74,6 @@ Quick reference on white `#ffffff`: `#767676` = 4.5 (minimum), `#6b6b6b` = 5.3, 
 - K3: distinct `box-shadow` values > 4 → Minor.
 - K4: margin/padding values not on the 4/8 scale in most rules → Minor.
 
-## 7. Then the six hand checks
+## 7. Then the seven hand checks
 
-Answer them exactly as listed at the end of an audit report (brief, subject, swap test, voice, proof, focus).
+Answer them exactly as listed at the end of an audit report (brief, subject, swap test, voice, proof, focus, numbers).

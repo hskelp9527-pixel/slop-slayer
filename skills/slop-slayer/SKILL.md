@@ -44,15 +44,24 @@ Never invent facts that contradict the brief (prices, plans, numbers, quotes, lo
 
 ## Step 1 — Write a spec before any code
 
-Copy `references/spec-template.md` and fill **every** field. Choose a starting direction from the table in `references/directions.md`; do not invent a palette from nothing. Why: in the studies, the same model doubled its client-ready rate (31% → 72%) when the brief carried a real spec, and gaps in a spec are exactly where models fall back to generic defaults.
+Copy `references/spec-template.md` and fill **every** field. Why: in the studies, the same model doubled its client-ready rate (31% → 72%) when the brief carried a real spec, and gaps in a spec are exactly where models fall back to generic defaults.
+
+Choose the look with **How to choose** in `references/directions.md`:
+
+1. Brand assets from the brief or the user (colours, fonts, logo, references) win. Directions only fill what is missing.
+2. Shortlist two directions, one line each on fit and risk. Pick one and a palette (A, B or C).
+3. Make **at least three departures** from the preset and write them in the spec: the accent moved toward your brand-world object, a type pairing chosen for a reason, a hero composition (H1–H6), plus a signature element.
+
+A preset copied unchanged is flagged by the audit (G20). Two models given the same brief should not hand back the same page.
 
 - Turn mood words into constraints: "calm, precise" → `background #f3f1ea, ink #1c211d, one green accent #2f5d3a; serif headings; hairline rules, no shadows; 2px corners; no gradients, no glow, no pill buttons`.
 - Fix type families, weights **and** a size scale. Say which colour is the page background.
 - Plan **one signature element** from the brand's own world (a herbarium label, a terminal, a map, a ledger, a boarding pass) and **one visual that shows how the product works** with real content.
+- Any number, date or total you show must agree everywhere it appears (D1 checks dates against weekdays).
 
 ## Step 2 — Build from tokens
 
-Put every spec value into CSS variables in `:root` and use only those (copy the token block from your direction in `references/directions.md`). Follow the **Default rules** below while you build. Write real, specific copy in the brand's voice. Draw visuals with HTML/CSS/SVG that contain real labels, names, numbers and states.
+Put every spec value into CSS variables in `:root` and use only those (start from your direction's token block in `references/directions.md`, with your palette and your departures applied). Follow the **Default rules** below while you build. Write real, specific copy in the brand's voice. Draw visuals with HTML/CSS/SVG that contain real labels, names, numbers and states.
 
 ## Step 3 — Audit: measure, don't guess
 
@@ -64,7 +73,7 @@ Needs Node 20.10+ and any Chrome / Edge / Chromium (found automatically; or pass
 
 No browser or no Node? Use `references/manual-audit.md` and check each item by reading the code.
 
-Then answer the six **Check by hand** questions at the end of the report in writing, yes/no plus one line each. Each "no" counts as a Major issue.
+Then answer the seven **Check by hand** questions at the end of the report in writing, yes/no plus one line each. Each "no" counts as a Major issue.
 
 ## Step 4 — Fix in a fixed order
 
@@ -82,7 +91,7 @@ Run the audit again. You are done when:
 
 - the gate says **PASS** (0 Blockers, 0 Majors, AI-look ≤ 15),
 - every must-have from Step 0 is on the page,
-- all six hand checks are "yes".
+- all seven hand checks are "yes".
 
 Stop after 3 audit rounds. If a finding is a false positive, say so with the reason instead of looping. Tell the user: scores before → after, what changed, anything left and why.
 
@@ -121,6 +130,7 @@ Each rule is measured by the audit; the ID is the rule in the report.
 - Every brief requirement visible; nothing contradicts it.
 - Concrete sentences: what it does, for whom, how, with real numbers. No filler words (G15).
 - Only real proof: no invented logos, stats, ratings or testimonials (G14).
+- Numbers, dates and totals agree everywhere; every metric has context (a target, a comparison or a unit) (D1, hand check 7).
 - Short sections; no section over ~150 words without a visual (P3).
 
 ## Never, unless the brief explicitly asks for it
@@ -141,6 +151,7 @@ Each is a measured AI tell (details and replacements: `references/ai-tells.md`):
 12. Placeholder visuals: bars and empty boxes pretending to be a product (G13).
 13. Invented social proof: "Trusted by 10,000+", "98% satisfaction", 5-star cards (G14).
 14. Tilted cards, glassmorphism, fake status labels and readouts (G16–G18).
+15. A direction's preset palette copied unchanged (G20).
 
 ## Review format (critique mode)
 

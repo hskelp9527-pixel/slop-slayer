@@ -40,6 +40,7 @@ How to change a page without breaking what already works. Written from what went
 
 - The report shows 8+ AI tells or the swap test fails (the page could be anyone's). Patch-fixing tells one by one leaves a generic skeleton. Write the spec (Step 1) and rebuild the page from it, reusing the copy that is specific and true.
 - The layout breaks in many places on the phone. Rebuild the layout mobile-first with the shared container and spacing tokens.
+- The report shows G20 (preset palette unchanged). Go back to section 2 of the spec and make the three departures there; nudging one hex value to silence the rule defeats its purpose.
 
 ## Hand-over note (template)
 
