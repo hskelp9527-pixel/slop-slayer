@@ -22,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 // ---------------------------------------------------------------- setup ----
 if (typeof WebSocket === 'undefined') {
@@ -211,6 +211,8 @@ function measurePage(opts) {
     if (/rect\(0(px)?,?\s*0(px)?,?\s*0(px)?,?\s*0(px)?\)/.test(s.clip)) return false;
     if (s.clipPath && /inset\(\s*50%/.test(s.clipPath)) return false;
     if (opacityOf(el) <= 0.05) return false;
+    // closed <details>, content-visibility:hidden, hidden ancestors
+    if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
     return !clippedOut(el, r);
   }
   // hidden by an ancestor that clips (hover-roll duplicates, off-screen slides, masked text)
@@ -244,6 +246,8 @@ function measurePage(opts) {
     }
     return false;
   }
+  // inside a container the visitor can scroll sideways (tables, code, galleries): overflow is intended
+  function inScroller(el) { for (let n = el.parentElement; n && n !== body && n !== de; n = n.parentElement) { const o = cs(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; }
   const famNorm = f => (f.replace(/^.*;/, '').replace(/["']/g, '').replace(/\b(variable|vf|regular|medium|semi ?bold|demi ?bold|extra ?bold|ultra ?bold|bold|black|heavy|extra ?light|ultra ?light|light|thin|hairline|book|roman|italic|oblique|text|display|caption|micro|\d+|[a-z])\b/gi, '').replace(/\s+/g, ' ').trim()) || f;
 
   function bgOf(el) {
@@ -372,7 +376,7 @@ function measurePage(opts) {
       interactive: isInteractive(el), inNav: !!el.closest('nav,[role=navigation]'), inFooter: !!el.closest('footer'),
       aria: !!el.closest('[aria-hidden=true]'),
       logo: !!el.closest('[class*=logo],[id*=logo],[class*=brand],[aria-label*=logo i]') && !!el.closest('nav,header,footer,[role=banner]'),
-      offscreen: (x2 + SX > W + 1) || (x1 + SX < -1),
+      offscreen: ((x2 + SX > W + 1) || (x1 + SX < -1)) && !inScroller(el),
       cjk: ((direct.match(/[぀-ヿ㐀-鿿가-힯]/g) || []).length / Math.max(1, direct.length)) > 0.3,
     });
   }
